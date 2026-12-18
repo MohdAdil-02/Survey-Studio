@@ -1,12 +1,14 @@
 import { Trash2, Plus } from "lucide-react";
 import React from "react";
-export default function Content({
-  questions,
-  page,
-  end,
-  setEnd,
-  update,
-}) {
+
+function nextAnswerLabel(options) {
+  const used = new Set(options.map(({ label }) => label.trim().toLowerCase()));
+  let number = options.length + 1;
+  while (used.has("new answer " + number)) number++;
+  return "New answer " + number;
+}
+
+export default function Content({ questions, page, end, setEnd, update }) {
   const q = questions[page];
   const data = q || end;
   const change = (patch) => (q ? update(patch) : setEnd({ ...end, ...patch }));
@@ -132,7 +134,7 @@ export default function Content({
               update({
                 options: [
                   ...q.options,
-                  { label: "New answer " + (q.options.length + 1), to: "" },
+                  { label: nextAnswerLabel(q.options), to: "" },
                 ],
               })
             }

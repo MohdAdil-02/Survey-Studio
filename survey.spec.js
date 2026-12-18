@@ -312,3 +312,45 @@ test("saved draft upgrade and thank-you styles", async ({ page: p }) => {
     }
   }
 });
+
+test("generated answers skip existing labels after deletion", async ({
+  page: p,
+}) => {
+  await button(p, "Add answer").click();
+  await button(p, "Delete answer").first().click();
+  await p.getByLabel("Answer 1", { exact: true }).fill(" NEW ANSWER 6 ");
+  await button(p, "Add answer").click();
+  await expect(p.getByLabel("Answer 5", { exact: true })).toHaveValue(
+    "New answer 7",
+  );
+  await expect(p.getByRole("alert")).toHaveCount(0);
+});
+test("long labels expand both survey buttons without overflow", async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 375, height: 840 });
+  const cta = p.locator("aside .cta button");
+  for (const end of [false, true]) {
+    if (end)
+      await p.locator(".rail button").filter({ hasText: "Thank you" }).click();
+    const input = p.getByLabel("Button text", { exact: true });
+    await expect(cta).toHaveCSS("height", "46px");
+    for (const text of [
+      "Continue to the next question ".repeat(5),
+      "X".repeat(90),
+    ]) {
+      await input.fill(text);
+      await expect(cta).toHaveText(text.trim());
+      expect(
+        await cta.evaluate(
+          (e) =>
+            e.clientHeight > 46 &&
+            e.scrollHeight <= e.clientHeight &&
+            e.scrollWidth <= e.clientWidth,
+        ),
+      ).toBe(true);
+    }
+    await input.fill("Done");
+    await expect(cta).toHaveCSS("height", "46px");
+  }
+});

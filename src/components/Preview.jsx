@@ -99,6 +99,7 @@ export default function Preview({
     close(false);
   }, [page, layout, questions.length, q?.options.length]);
   const {
+    height: buttonHeight,
     fullWidth,
     width,
     positionInRow,
@@ -243,7 +244,11 @@ export default function Preview({
               <button
                 disabled={(!!q && !selected.length) || !data.button.trim()}
                 onClick={next}
-                style={{ ...button, width: fullWidth ? "100%" : width + "%" }}
+                style={{
+                  ...button,
+                  minHeight: buttonHeight,
+                  width: fullWidth ? "100%" : width + "%",
+                }}
               >
                 {data.button}
               </button>

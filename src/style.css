@@ -669,7 +669,8 @@ article .answer {
   justify-content: center;
 }
 .cta button {
-  padding: 0 6px;
+  padding: 5px 6px;
+  overflow-wrap: anywhere;
 }
 article {
   min-width: 0;
