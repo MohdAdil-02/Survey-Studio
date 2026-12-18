@@ -604,3 +604,87 @@ main a {
     min-width: 115px;
   }
 }
+
+.intro {
+  margin: -8px 0 18px;
+  padding: 12px 0;
+  color: var(--accent);
+}
+.intro small {
+  margin-left: 6px;
+}
+.intro label {
+  color: #202337;
+}
+.formatting {
+  margin-top: 16px;
+}
+.formatting button {
+  width: 36px;
+}
+.formatting [aria-pressed="true"] {
+  background: #eeeaff;
+  color: var(--accent);
+  border-color: #a693f3;
+}
+.formatting button:first-child {
+  font-weight: 800;
+}
+.formatting button:nth-child(2) {
+  font-style: italic;
+}
+.formatting button:last-child {
+  text-decoration: underline;
+}
+.setting input[type="checkbox"] {
+  flex: none;
+  width: 36px;
+  margin: 0;
+}
+.setting:has(input[type="checkbox"]) {
+  flex-direction: row;
+}
+.answers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.answers.Grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+article .answer {
+  padding: 0 12px;
+  line-height: 1.35;
+}
+.answers.Filled button {
+  background-image: linear-gradient(#6746e817, #6746e817);
+}
+.answers.Filled button[aria-pressed="true"] {
+  box-shadow: inset 5px 0 currentColor;
+  background-image: linear-gradient(#6746e82b, #6746e82b);
+}
+.cta,
+.mediaFrame {
+  display: flex;
+  min-width: 0;
+  justify-content: center;
+}
+.cta button {
+  padding: 0 6px;
+}
+article {
+  min-width: 0;
+}
+article textarea {
+  resize: vertical;
+}
+section summary {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 420px) {
+  .setting {
+    gap: 6px;
+  }
+  .setting > * {
+    max-width: 44%;
+  }
+}

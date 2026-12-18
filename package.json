@@ -1,11 +1,12 @@
 {
   "name": "surveystudio",
   "version": "1.0.0",
-  "description": "",
+  "description": "Configurable survey campaign builder with live mobile preview",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "playwright test"
   },
   "keywords": [],
   "author": "",
@@ -20,6 +21,7 @@
     "vite": "^8.4.4"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "prettier": "^3.10.3"
   }
 }

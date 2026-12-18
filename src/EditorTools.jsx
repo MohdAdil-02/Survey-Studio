@@ -82,6 +82,8 @@ export function issue(q) {
   if (labels?.includes("")) return "Fill in every answer.";
   if (labels && new Set(labels).size !== labels.length)
     return "Give each answer a different label.";
+  if (q.redirect === "url" && !q.url.trim())
+    return "Enter a redirect URL or choose No redirect.";
   if (q.url && (!URL.canParse(q.url) || !/^https?:\/\//i.test(q.url)))
     return "Enter a valid HTTP or HTTPS address.";
 }

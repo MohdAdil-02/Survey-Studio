@@ -3,7 +3,6 @@ import React from "react";
 export default function Content({
   questions,
   page,
-
   end,
   setEnd,
   update,
@@ -131,7 +130,10 @@ export default function Content({
           <button
             onClick={() =>
               update({
-                options: [...q.options, { label: "New answer", to: "" }],
+                options: [
+                  ...q.options,
+                  { label: "New answer " + (q.options.length + 1), to: "" },
+                ],
               })
             }
           >
@@ -147,7 +149,20 @@ export default function Content({
           </label>
         </>
       ) : (
-        field("url", "Redirect URL (https://…)", "url")
+        <>
+          <label>
+            Redirect action
+            <select
+              value={end.redirect}
+              onChange={(e) => change({ redirect: e.target.value, url: "" })}
+            >
+              <option value="none">No redirect</option>
+              <option value="url">Open URL</option>
+            </select>
+          </label>
+          {end.redirect === "url" &&
+            field("url", "Redirect URL (https://…)", "url")}
+        </>
       )}
       {field("button", "Button text")}
     </>

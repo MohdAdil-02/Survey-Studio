@@ -1,7 +1,7 @@
 import { useDraft, reorder, issue, Presets } from "./EditorTools";
 import { ArrowUp, ArrowDown } from "lucide-react";
 import React, { useState } from "react";
-import { question, thanks, initialStyle } from "./defaults";
+import { question, thanks, initialStyle, upgrade } from "./defaults";
 import Content from "./components/Content";
 import Styling from "./components/Styling";
 import Preview from "./components/Preview";
@@ -24,7 +24,8 @@ const storageKey = "survey-studio.v2";
 function load() {
   try {
     const draft = JSON.parse(localStorage.getItem(storageKey));
-    if (draft?.questions?.length && draft.theme && draft.end) return draft;
+    if (draft?.questions?.length && draft.theme && draft.end)
+      return upgrade(draft);
   } catch {}
   return {
     questions: Array.from({ length: 3 }, (_, i) => question(i)),
@@ -40,6 +41,28 @@ export default function App() {
   const [status, save] = useState("");
   const [index, setPage] = useState(0);
   const page = Math.min(index, questions.length);
+
+  function resize(count) {
+    if (count === questions.length) return;
+    if (
+      count < questions.length &&
+      !confirm("Remove questions after " + count + " and reset links to them?")
+    )
+      return;
+    setQuestions(
+      Array.from({ length: count }, (_, i) =>
+        questions[i]
+          ? {
+              ...questions[i],
+              options: questions[i].options.map((o) =>
+                Number(o.to) >= count ? { ...o, to: "" } : o,
+              ),
+            }
+          : question(i),
+      ),
+    );
+    setPage(Math.min(page, count - 1));
+  }
   const drag = React.useRef(null);
   function move(from, to) {
     if (from == null || from === to || to >= questions.length) return;
@@ -211,6 +234,40 @@ export default function App() {
               </button>
             ))}
           </nav>
+          {tab === "Content" && (
+            <details className="intro">
+              <summary>
+                Introduction{" "}
+                <small>
+                  {questions.length}{" "}
+                  {questions.length === 1 ? "question" : "questions"}
+                </small>
+              </summary>
+              <label>
+                Number of survey questions
+                <input
+                  key={questions.length}
+                  type="number"
+                  min="1"
+                  max="500"
+                  defaultValue={questions.length}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") e.currentTarget.blur();
+                  }}
+                  onBlur={(e) => {
+                    const input = e.currentTarget;
+                    if (input.value && input.validity.valid)
+                      resize(+input.value);
+                    input.value = questions.length;
+                  }}
+                />
+              </label>
+              <small>
+                Enter 1–500 and press Enter or leave the field. Each question
+                gets its own page.
+              </small>
+            </details>
+          )}
           <div className="bar">
             <h2>{questions[page] ? "Question " + (page + 1) : "Thank you"}</h2>
             {questions[page] && (

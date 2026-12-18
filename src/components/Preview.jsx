@@ -1,4 +1,43 @@
 import React, { useState, useEffect, useRef } from "react";
+
+function CloseButton({ settings, onClose }) {
+  const { enabled, variant, customIcon, icon, fontSize, ...style } = settings;
+  if (!enabled) return null;
+  const size = fontSize + 8;
+  return (
+    <button
+      aria-label="Close"
+      onClick={onClose}
+      style={{
+        ...style,
+        display: "grid",
+        placeItems: "center",
+        flexShrink: 0,
+        borderStyle: "solid",
+        borderRadius:
+          variant === "Square" ? 0 : variant === "Rounded" ? 8 : "50%",
+        width: size,
+        height: size,
+        fontSize,
+        lineHeight: 1,
+      }}
+    >
+      {variant === "Upload" && customIcon ? (
+        <img
+          src={customIcon}
+          alt=""
+          width={fontSize}
+          height={fontSize}
+          style={{ objectFit: "contain" }}
+        />
+      ) : variant === "Character" ? (
+        icon
+      ) : (
+        "×"
+      )}
+    </button>
+  );
+}
 function Media({ end, style }) {
   const ref = useRef(null);
   useEffect(() => {
@@ -27,7 +66,7 @@ function Media({ end, style }) {
     width: style.width + "%",
     objectFit: "contain",
     display: "block",
-    marginInline: "auto",
+    maxWidth: "100%",
     overflow: "hidden",
   };
   return end.image ? (
@@ -46,7 +85,7 @@ export default function Preview({
 }) {
   const [selected, setSelected] = useState([]);
   const [closed, close] = useState(false);
-  const { delay, opacity, ...card } = t.Appearance;
+  const { delay, opacity, backdropColor, ...card } = t.Appearance;
   const [waiting, wait] = useState(run > 0 && delay > 0);
   useEffect(() => {
     const id = setTimeout(() => wait(false), delay * 1000);
@@ -54,12 +93,19 @@ export default function Preview({
   }, [delay]);
   const q = questions[page],
     data = q || end;
-  const layout = t.Options.layout;
+  const { layout, bulletSpacing, optionSpacing, height, ...radii } = t.Options;
   useEffect(() => {
     setSelected([]);
     close(false);
   }, [page, layout, questions.length, q?.options.length]);
-  const button = q ? t.Button : t["Thank you button"];
+  const {
+    fullWidth,
+    width,
+    positionInRow,
+    marginLeft,
+    marginRight,
+    ...button
+  } = q ? t.Button : t["Thank you button"];
   function next() {
     if (!q) {
       if (end.url) {
@@ -89,7 +135,13 @@ export default function Preview({
       </div>
       <div
         className="screen"
-        style={{ backgroundColor: "rgba(25,25,60," + opacity / 100 + ")" }}
+        style={{
+          backgroundColor:
+            backdropColor +
+            Math.round((255 * opacity) / 100)
+              .toString(16)
+              .padStart(2, "0"),
+        }}
       >
         {waiting ? (
           "Opening…"
@@ -114,22 +166,23 @@ export default function Preview({
                     ? "✓"
                     : "Disabled · editing only"}
               </small>
-              <button
-                aria-label="Close"
-                style={t.Close}
-                onClick={() => close(true)}
-              >
-                {t.Close.icon}
-              </button>
+              <CloseButton settings={t.Close} onClose={() => close(true)} />
             </div>
-            {!q && <Media end={end} style={t.Media} />}
+            {!q && (
+              <div className="mediaFrame">
+                <Media end={end} style={t.Media} />
+              </div>
+            )}
             <h2 style={q ? t.Title : t["Thank you title"]}>{data.title}</h2>
             <p style={q ? t.Subtitle : t["Thank you subtitle"]}>
               {data.description}
             </p>
             {q && (
               <>
-                <div className={layout === "Grid" ? "grid" : ""}>
+                <div
+                  className={"answers " + layout}
+                  style={{ gap: optionSpacing, marginBottom: optionSpacing }}
+                >
                   {q.options.map((o, i) => {
                     const on = selected.includes(i),
                       multi = layout === "Checkbox";
@@ -138,7 +191,11 @@ export default function Preview({
                         key={i}
                         aria-pressed={on}
                         className="answer"
-                        style={on ? t.Selected : t.Unselected}
+                        style={{
+                          ...radii,
+                          ...(on ? t.Selected : t.Unselected),
+                          minHeight: height,
+                        }}
                         onClick={() =>
                           setSelected(
                             multi
@@ -149,17 +206,15 @@ export default function Preview({
                           )
                         }
                       >
-                        {multi
-                          ? on
-                            ? "☑ "
-                            : "☐ "
-                          : layout === "Radio"
-                            ? on
-                              ? "◉ "
-                              : "○ "
-                            : on
-                              ? "✓ "
-                              : ""}
+                        {(multi || layout === "Radio") && (
+                          <span
+                            aria-hidden="true"
+                            style={{ marginRight: bulletSpacing }}
+                          >
+                            {multi ? (on ? "☑" : "☐") : on ? "◉" : "○"}
+                          </span>
+                        )}
+                        {layout === "Grid" && on ? "✓ " : ""}
                         {o.label}
                       </button>
                     );
@@ -168,20 +223,31 @@ export default function Preview({
                 {q.comments && (
                   <textarea
                     key={page}
-                    style={t.Comments}
+                    style={{
+                      ...t.Comments,
+                      width:
+                        "calc(100% - " +
+                        (t.Comments.marginLeft + t.Comments.marginRight) +
+                        "px)",
+                    }}
                     aria-label="Additional comments"
                     placeholder="Additional comments"
                   />
                 )}
               </>
             )}
-            <button
-              disabled={(!!q && !selected.length) || !data.button.trim()}
-              onClick={next}
-              style={{ ...button, width: button.width + "%" }}
+            <div
+              className="cta"
+              style={{ marginLeft, marginRight, justifyContent: positionInRow }}
             >
-              {data.button}
-            </button>
+              <button
+                disabled={(!!q && !selected.length) || !data.button.trim()}
+                onClick={next}
+                style={{ ...button, width: fullWidth ? "100%" : width + "%" }}
+              >
+                {data.button}
+              </button>
+            </div>
           </article>
         )}
       </div>

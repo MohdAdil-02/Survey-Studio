@@ -1,25 +1,69 @@
 # SurveyStudio
 
-Build and preview branching surveys in React and Vite. Drafts stay in the current browser. Export JSON downloads the survey configuration. This frontend does not collect responses or sync data across devices.
+[Open the live survey builder](https://survey-studio-iota.vercel.app/) · [GitHub repository](https://github.com/MohdAdil-02/Survey-Studio)
 
-![Survey editor](editor.png)
+Design a branching survey and try it in an interactive phone preview. Changes appear as you type. Test survey opens a separate run so you can check the logic without moving the editor.
 
-## Local setup
+![SurveyStudio editor and live preview](editor.png)
 
-Use Node 22.12+ or 24. Run npm ci followed by npm run dev. Open the address printed by Vite.
+## Quick start
 
-## Create a survey
+Use Node.js 22.12+ or 24 with npm. From a terminal, run
 
-1. Rename the survey in the header. Add questions in Survey flow and edit each answer.
-2. Choose Next, a later question or Finish for each answer. Checkbox mode uses the first explicitly routed selection in list order.
-3. Drag a question or use the arrow buttons. Explicit destinations follow their questions. Backward links are blocked. Undo and redo retain up to 40 edits during the session.
-4. Open Styling to apply a palette and customize individual controls. Select Thank you to configure the final screen. Use trusted self-contained Lottie files or PNG, JPEG, GIF and WebP up to 2 MB.
-5. Use Test survey to check the routes independently. Resolve any validation messages before exporting.
+```sh
+git clone https://github.com/MohdAdil-02/Survey-Studio.git
+cd Survey-Studio
+npm ci
+npm run dev
+```
 
-## Production
+Open the local address printed by Vite.
 
-Run npm run build and serve dist at the root of a static site. Run npm run preview to check the production build locally. Local storage is tied to the site address. Switching hosts or clearing browser data does not transfer drafts.
+## Build a survey
 
-## Source guide
+1. Edit the campaign name. In Content, open Introduction and set the question count. Press Enter or leave the input to apply. Reducing the count asks for confirmation before removing questions.
+2. Edit titles, descriptions, answer choices, comments and button labels. Each question keeps at least two answers. Drag questions or use the arrow buttons. Undo and redo keep 40 changes in memory.
+3. Choose Next, a later question or Finish beside each answer. Explicit destinations follow reordered questions. Backward links are blocked. In checkbox mode the first selected answer with an explicit destination in list order determines the route.
+4. Open Styling to choose a palette and customize the backdrop, typography, spacing, corners, answer layouts, buttons and close icon. Restart the survey to test the display delay.
+5. Open Thank you to set the completion message, media and optional HTTP or HTTPS redirect. Use PNG, JPEG, GIF, WebP or self-contained Lottie JSON up to 2 MB. The light Lottie player does not support expressions. Custom close icons accept raster images up to 500 KB.
+6. Use Test survey, then Export JSON to download your configuration. One draft is stored per browser origin in local storage. Check the save indicator for storage limits. This frontend does not collect responses or synchronize drafts across devices.
 
-App.jsx connects the editor and preview. EditorTools.jsx implements history, reordering, validation and presets. defaults.js supplies initial questions and styles. src/components contains the editing and preview components.
+## Tech stack
+
+React 19, JavaScript, CSS and Vite 8. Lucide React supplies icons, Fontsource supplies Inter and lottie-web renders animations. Browser tests use Playwright and Chromium. Vercel serves the production build.
+
+## Folder structure
+
+```text
+Survey-Studio/
+├── src/
+│   ├── components/
+│   │   ├── Content.jsx       Question and completion forms
+│   │   ├── Controls.jsx      Shared form helpers
+│   │   ├── Preview.jsx       Interactive phone and test run
+│   │   └── Styling.jsx       Theme controls
+│   ├── App.jsx               Campaign state, navigation and storage
+│   ├── EditorTools.jsx       History, validation, reordering and palettes
+│   ├── defaults.js           Default settings and draft upgrades
+│   ├── hills.svg             Phone wallpaper
+│   ├── main.jsx              React entry point
+│   └── style.css             Responsive layout
+├── index.html
+├── package.json
+├── package-lock.json
+├── playwright.config.js
+├── survey.spec.js            Browser tests
+└── test-server.js            Local preview during tests
+```
+
+## Test and deploy
+
+```sh
+npm run build
+npx playwright install chromium --only-shell
+npm test
+```
+
+Tests start the production preview on port 5379. Set SURVEY_URL to run them against an existing deployment. To inspect the production build manually, run `npm run preview`.
+
+Vercel builds the main branch with the Vite preset, `npm run build` and output directory `dist`. No application environment variables are required.
